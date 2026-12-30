@@ -18,17 +18,23 @@ def clean_history(value):
     if not isinstance(value, list):
         return []
     history = []
-    for turn in value[-2:]:
-        if not isinstance(turn, dict) or not isinstance(turn.get("sql"), str):
+    for turn in value[-4:]:
+        if not isinstance(turn, dict):
             continue
-        columns = turn.get("columns", [])
-        rows = turn.get("rows", [])
+        plan = turn.get("plan", {})
+        ids = turn.get("ids", [])
+        if not isinstance(plan, dict) or not isinstance(ids, list):
+            continue
+        try:
+            if plan:
+                assistant.valid_plan(plan)
+        except (KeyError, ValueError, TypeError):
+            continue
         history.append({
             "question": str(turn.get("question", ""))[:1000],
-            "sql": turn["sql"][:12000],
-            "columns": [str(c)[:100] for c in columns[:20]] if isinstance(columns, list) else [],
-            "rows": [[str(v)[:200] if isinstance(v, str) else v for v in row[:20]]
-                     for row in rows[:5] if isinstance(row, list)] if isinstance(rows, list) else [],
+            "answer": str(turn.get("answer", ""))[:500],
+            "plan": plan,
+            "ids": [sid for sid in ids[:20] if isinstance(sid, str) and sid in assistant.CATALOG.ids],
         })
     return history
 

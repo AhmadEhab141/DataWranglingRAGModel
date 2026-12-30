@@ -6,15 +6,17 @@ plain English and get answers from the Netflix SQLite database.
 ## What runs
 
 - **Python** serves a simple browser chat interface.
-- **Ollama** runs `qwen2.5:3b` locally and translates questions into SQL.
+- **Ollama** runs `qwen2.5:3b` locally and plans questions using the database schema.
 - **SQLite** stores the five project tables. Queries are read-only.
-- Common questions use a checked SQL template for a faster response.
+- Clear title lookups, references and some rankings use a faster local query planner.
 
-The assistant retrieves the table structure, relevant genre and country names,
-and up to two recent turns to give the model context. It displays the actual
-query results and lets you inspect the SQL. The app does not invent an answer
-when a query fails. This is a lightweight schema-grounded text-to-SQL assistant;
-it does not need a vector database or an embedding model.
+The assistant retrieves matching movie titles and category names from SQLite.
+It includes up to four recent turns and their movie identities when planning
+follow-up questions. A checked planner turns the selected fields and filters
+into parameterized SQL. Results are calculated from the database, and the SQL
+and parameters can be inspected in the chat. The model is not retrained on the
+database. It uses retrieved context at question time. This keeps the data local
+and avoids maintaining a separate vector database.
 
 ## Start
 
@@ -41,14 +43,18 @@ Use `python app.py --port 8001` if port 8000 is busy.
 - What is the average score of Japanese movies?
 - What about the United Kingdom?
 
-Country means country of origin. Average scores exclude titles with no votes
-unless the question specifies otherwise. A title can belong to multiple genres
-and countries, so category counts can overlap.
+Country means country of origin, not streaming availability. Score means the
+user vote average out of 10, and average scores exclude titles with no votes.
+A title can belong to multiple genres and countries, so category counts can
+overlap. Highest scores can include titles with very few votes. Ask for a
+minimum vote count when comparing well-voted titles.
 
 ## Files
 
 - `app.py` starts the local web server.
-- `assistant.py` finds keywords, builds context and calls Ollama.
+- `assistant.py` builds context, calls Ollama and handles follow-ups.
+- `retrieval.py` matches titles and categories against the local database.
+- `planning.py` compiles approved fields and filters into SQL.
 - `database.py` opens the database read-only and limits queries.
 - `static/` contains the chat interface.
 - `data/` contains the saved SQLite database and original SQL schema.
@@ -57,7 +63,7 @@ and countries, so category counts can overlap.
 The database comes from the
 [DataWranglingFinal project](https://github.com/AhmadEhab141/DataWranglingFinal).
 The chat runs on the local computer and connects to Ollama at
-`127.0.0.1:11434`. Model-generated SQL can still misunderstand a question.
+`127.0.0.1:11434`. The model can still misunderstand a question.
 Check the displayed SQL or rephrase the question when an answer looks wrong.
 
 ## Tests
@@ -65,3 +71,6 @@ Check the displayed SQL or rephrase the question when an answer looks wrong.
 ```text
 python -m unittest discover -s tests -v
 ```
+
+With Ollama running, use `python tests/live_check.py` to check the installed
+model against several database queries and follow-ups.

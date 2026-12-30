@@ -20,11 +20,11 @@ try:
         response = client.getresponse()
         assert response.status == 200, (path, response.status)
         assert response.read()
-    client.request("POST", "/api/ask", json.dumps({"question": "How many titles are in the dataset?"}),
+    client.request("POST", "/api/ask", json.dumps({"question": "What is the score of Interstellar?"}),
                    {"Content-Type": "application/json"})
     response = client.getresponse()
     result = json.loads(response.read())
-    assert response.status == 200 and result["rows"] == [[16000]], result
+    assert response.status == 200 and result["columns"] == ["title", "score"], result
     print("Local interface and query API passed.")
     client.close()
 finally:

@@ -43,7 +43,9 @@ function showResult(result) {
   }
   if (result.sql) {
     const details = element("details");
-    details.append(element("summary", "View SQL"), element("pre", result.sql));
+    const parameters = result.parameters && result.parameters.length
+      ? "\n\nParameters: " + JSON.stringify(result.parameters) : "";
+    details.append(element("summary", "View SQL"), element("pre", result.sql + parameters));
     card.append(details);
   }
 }
@@ -60,16 +62,14 @@ async function ask(question) {
   try {
     const response = await fetch("/api/ask", {
       method: "POST", headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({question, history: history.slice(-2)})
+      body: JSON.stringify({question, history: history.slice(-4)})
     });
     const result = await response.json();
     waiting.remove();
     if (!response.ok) throw new Error(result.error || "Request failed.");
     showResult(result);
-    if (result.sql) {
-      history.push({question, sql: result.sql, columns: result.columns, rows: result.rows.slice(0, 5)});
-      history = history.slice(-2);
-    }
+    history.push({question, answer: result.answer, plan: result.plan || {}, ids: result.ids || []});
+    history = history.slice(-4);
   } catch (error) {
     waiting.remove();
     message("Error", error.message || "Could not reach the local server.", "error");
