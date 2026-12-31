@@ -12,12 +12,31 @@ TABLES = {"movies", "genres", "countries", "movie_genres", "movie_countries"}
 FUNCTIONS = {
     "abs", "avg", "coalesce", "count", "ifnull", "instr", "length", "like",
     "lower", "max", "min", "nullif", "round", "substr", "sum", "total",
-    "trim", "upper", "group_concat", "replace",
+    "trim", "upper", "group_concat", "replace", "median",
 }
+
+
+class Median:
+    """SQLite aggregate that ignores NULL values."""
+    def __init__(self):
+        self.values = []
+
+    def step(self, value):
+        if value is not None:
+            self.values.append(value)
+
+    def finalize(self):
+        if not self.values:
+            return None
+        self.values.sort()
+        middle = len(self.values) // 2
+        return (self.values[middle] if len(self.values) % 2
+                else (self.values[middle - 1] + self.values[middle]) / 2)
 
 
 def connect():
     connection = sqlite3.connect(DB_PATH.as_uri() + "?mode=ro", uri=True, timeout=2)
+    connection.create_aggregate("median", 1, Median)
     connection.execute("PRAGMA query_only = ON")
     return connection
 

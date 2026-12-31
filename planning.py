@@ -13,9 +13,13 @@ METRICS = {
     "average_popularity": "ROUND(AVG(m.popularity), 2)",
     "max_score": "MAX(CASE WHEN m.vote_count > 0 THEN m.vote_average END)",
     "min_score": "MIN(CASE WHEN m.vote_count > 0 THEN m.vote_average END)",
+    "median_score": "ROUND(MEDIAN(CASE WHEN m.vote_count > 0 THEN m.vote_average END), 2)",
+    "median_votes": "MEDIAN(m.vote_count)",
+    "median_popularity": "ROUND(MEDIAN(m.popularity), 2)",
+    "total_votes": "SUM(m.vote_count)",
 }
 FILTER_FIELDS = set(FIELDS) | {"show_id"}
-OPS = {"eq": "=", "ne": "<>", "gt": ">", "gte": ">=", "lt": "<", "lte": "<="}
+OPS = {"eq": "=", "ne": "<>", "gt": ">", "gte": ">=", "lt": "<", "lte": "<=", "any": "IN"}
 NUMERIC = {"release_year", "score", "votes", "popularity"}
 JOIN = {
     "genre": "JOIN movie_genres mg ON mg.show_id=m.show_id JOIN genres g ON g.genre_id=mg.genre_id",
@@ -45,6 +49,7 @@ def compile_plan(plan):
     if len(filters) > 112:
         raise ValueError("Too many filters.")
     grouped_filters = {}
+    any_filters = {}
     for item in filters:
         field, op, value = item["field"], item["op"], item["value"]
         if field not in FILTER_FIELDS or op not in OPS:
@@ -59,6 +64,11 @@ def compile_plan(plan):
         elif not isinstance(value, str) or not value or len(value) > 300:
             raise ValueError("Invalid text filter.")
         operator = OPS[op]
+        if op == "any":
+            if field not in EXISTS:
+                raise ValueError("Alternatives are supported for genre and country.")
+            any_filters.setdefault(field, []).append(value)
+            continue
         if (field in JOIN and field in dimensions or field == "show_id") and op == "eq":
             grouped_filters.setdefault(field, []).append(value)
             continue
@@ -75,13 +85,20 @@ def compile_plan(plan):
         column = "m.show_id" if field == "show_id" else FIELDS[field]
         clauses.append(f"{column} IN ({', '.join('?' for _ in values)})")
         params.extend(values)
+    for field, values in any_filters.items():
+        placeholders = ", ".join("?" for _ in values)
+        if field in dimensions:
+            clauses.append(f"{FIELDS[field]} IN ({placeholders})")
+        else:
+            clauses.append(f"EXISTS ({EXISTS[field]} IN ({placeholders}))")
+        params.extend(values)
     order = plan.get("order_by", "")
     direction = plan.get("direction", "desc")
     if order and order not in fields:
         raise ValueError("Order by a selected field.")
     if direction not in ("asc", "desc"):
         raise ValueError("Invalid sort direction.")
-    if order == "score" and not any(i["field"] == "votes" for i in filters):
+    if order == "score":
         clauses.append("m.vote_count > 0")
     sql = "SELECT " + ", ".join(selections) + " FROM movies m " + joins
     if clauses:
@@ -92,11 +109,19 @@ def compile_plan(plan):
             groups.append("m.show_id")
         sql += " GROUP BY " + ", ".join(groups)
     if order:
-        sql += f" ORDER BY {order} {direction.upper()}"
+        sort_expression = {
+            "average_score": "AVG(CASE WHEN m.vote_count > 0 THEN m.vote_average END)",
+            "average_votes": "AVG(m.vote_count)", "average_popularity": "AVG(m.popularity)",
+            "median_score": "MEDIAN(CASE WHEN m.vote_count > 0 THEN m.vote_average END)",
+            "median_popularity": "MEDIAN(m.popularity)",
+        }.get(order, order)
+        sql += f" ORDER BY {sort_expression} {direction.upper()}"
         if order == "score" and "title" in dimensions:
             sql += ", m.vote_count DESC, m.show_id"
         elif "title" in dimensions and not grouped:
             sql += ", m.show_id"
+        elif grouped and dimensions:
+            sql += ", " + ", ".join(dimensions)
     elif "title" in dimensions:
         ids = grouped_filters.get("show_id", [])
         if len(ids) > 1 and not grouped:

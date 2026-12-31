@@ -36,12 +36,14 @@ SYSTEM = """You plan read-only analysis of a local movie database. Return the JS
 Fields are title, release_year, score (user vote average out of 10), votes,
 popularity, score_group, genre, country (country of origin), and metrics
 total_titles, average_score, average_votes, average_popularity, max_score, min_score.
+Additional metrics are median_score, median_votes, median_popularity, total_votes.
 Select fields needed to answer. Metrics plus other fields group by those fields.
 For a single total or average select only the metric. For a breakdown select
 the grouping field and metric. For movie lists select title and requested fields.
 For highest/lowest select the relevant field or metric, order by it and set limit.
 Default to 10 for rankings, 20 for lists, 100 for full breakdowns.
-Filters use eq, ne, gt, gte, lt, lte. Numeric values are strings.
+Filters use eq, ne, gt, gte, lt, lte. For alternatives in one category field
+use any on each alternative. Numeric values are strings.
 Use show_id with a retrieved ID to refer to a specific movie. Use exact retrieved
 category names. A movie can have multiple genres and countries. Average scores
 exclude titles with no votes. Do not confuse score with votes or score_group.
@@ -178,6 +180,18 @@ def explicit_plan(question, retrieved, movie_id):
     """Fast paths for unambiguous field requests. All values come from SQLite."""
     q = question.lower()
     named = retrieved["titles"]
+    if (not movie_id and len(named) > 1 and not re.search(
+        r"\b(average|mean|how many|highest|lowest|top|difference|between)\b", q
+    )):
+        fields = ["title"]
+        for pattern, field in ((r"\b(scores?|ratings?|rated)\b", "score"), (r"\b(votes|vote count)\b", "votes"),
+                               (r"\b(year|released)\b", "release_year"), (r"\bpopularity\b", "popularity"),
+                               (r"\bgenres?\b", "genre"), (r"\b(countries|country|origin)\b", "country")):
+            if re.search(pattern, q):
+                fields.append(field)
+        if len(fields) > 1:
+            return {"fields": fields, "filters": [{"field": "show_id", "op": "eq", "value": t["show_id"]} for t in named],
+                    "order_by": "", "direction": "desc", "limit": 100, "clarification": ""}
     if not movie_id and len(named) == 1 and not re.search(r"\b(average|mean|how many|compare|highest|lowest|top)\b", q):
         movie_id = named[0]["show_id"]
     if movie_id:
@@ -193,24 +207,6 @@ def explicit_plan(question, retrieved, movie_id):
         if len(fields) > 1:
             return {"fields": fields, "filters": [{"field": "show_id", "op": "eq", "value": movie_id}],
                     "order_by": "", "direction": "desc", "limit": 20, "clarification": ""}
-    if (re.search(r"\b(most common|most frequent|top)\s+(?:movie\s+)?(genres|countries)\b", q)
-            and not retrieved["categories"] and not re.search(r"\b\d{4}\b|\b(with|after|before|since|from|in)\b", q)):
-        dimension = "genre" if re.search(r"\bgenres\b", q) else "country"
-        number = re.search(r"\b(?:top|show)\s+(?:the\s+)?(\d{1,3})\b", q)
-        return {"fields": [dimension, "total_titles"], "filters": [{"field": dimension, "op": "ne", "value": "Unknown"}],
-                "order_by": "total_titles", "direction": "desc",
-                "limit": min(100, int(number.group(1))) if number and int(number.group(1)) > 0 else 10,
-                "clarification": ""}
-    if re.search(r"\b(most|highest)\s+votes\b", q) and re.search(r"\b(titles|movies|films)\b", q):
-        # Only use this shortcut for unfiltered lists.
-        if not retrieved["categories"] and not retrieved["titles"] and not re.search(r"\d{4}|\b(after|before|since|with|from)\b", q.replace("with the most votes", "")):
-            number = re.search(r"\b(?:top|show|which)\s+(?:the\s+)?(\d{1,3})\b", q)
-            return {"fields": ["title", "votes"], "filters": [], "order_by": "votes",
-                    "direction": "desc", "limit": min(100, int(number.group(1))) if number and int(number.group(1)) > 0 else 10,
-                    "clarification": ""}
-    if re.search(r"\b(?:titles|movies|films)\s+by\s+(?:release\s+)?year\b", q) and not retrieved["categories"]:
-        return {"fields": ["release_year", "total_titles"], "filters": [],
-                "order_by": "release_year", "direction": "asc", "limit": 100, "clarification": ""}
     return None
 
 
@@ -250,6 +246,10 @@ def constrain_plan(question, plan, retrieved, movie_id=None):
     fields = plan.get("fields", [])
     if not fields:
         return plan
+    if re.search(r"\b(median|sum of|total votes|number of votes|how many votes)\b", q):
+        return plan
+    if re.search(r"\band\s+(?:the\s+)?(?:average\s+)?(?:votes|popularity|score|rating)\b", q):
+        return plan
     filters = list(plan.get("filters", []))
     # Explicit numeric constraints take precedence over model guesses.
     numeric = []
@@ -286,7 +286,9 @@ def constrain_plan(question, plan, retrieved, movie_id=None):
                 mention = normalize(item.get("mention", item["value"]))
                 prefix = normalize(question).split(mention, 1)[0].strip()
                 excluded = re.search(r"\b(?:except|excluding|without|not|not from|not in|other than|apart from)(?: the)?$", prefix)
-                filters.append({"field": field, "op": "ne" if excluded else "eq", "value": item["value"]})
+                alternative = len(items) > 1 and bool(re.search(r"\bor\b", q)) and not re.search(r"\bboth\b", q)
+                filters.append({"field": field, "op": "ne" if excluded else ("any" if alternative else "eq"),
+                                "value": item["value"]})
     average_score = bool(re.search(r"\b(average|mean|avg)\s+(?:user\s+)?(scores?|ratings?)\b", q))
     count = bool(re.search(r"\b(how many|count|number of|total (?:number of )?(?:movies|titles|films))\b", q)
                  and re.search(r"\b(movies|titles|films)\b", q)
@@ -325,23 +327,36 @@ def constrain_plan(question, plan, retrieved, movie_id=None):
 
 def answer(question, history=None):
     history = history or []
-    if re.search(r"\b(age rating|maturity rating|parental rating|rated (?:pg|r|g|tv)|"
-                 r"director|directed by|cast members|streaming availability|box office|revenue|plot summary)\b",
+    if re.search(r"\b(percentile|quartile|correlation|standard deviation|variance)\b", question, re.I):
+        return {"answer": "This assistant cannot calculate that statistic yet.",
+                "sql": "", "source": "SQLite", "plan": {}, "ids": []}
+    if re.search(r"\b(age rating|maturity rating|parental rating|rated (?:pg(?:-13)?|r|g|tv-(?:ma|14|pg))|"
+                 r"directors?|directed by|cast members|actors?|starring|streaming availability|box office|"
+                 r"revenue|plot|synopsis|storyline|budget|runtime|running time|duration|"
+                 r"currently available|available to stream|where can I stream|what happens in)\b",
                  question, re.I):
         return {"answer": "This database does not contain that information. It has titles, years, scores, votes, popularity, genres and countries of origin.",
+                "sql": "", "source": "SQLite", "plan": {}, "ids": []}
+    if re.search(r"\b(?:why did|why are|why is|what caused|predict|forecast)\b", question, re.I):
+        return {"answer": "The database can show patterns in the recorded fields, but it cannot establish causes or predict future results.",
                 "sql": "", "source": "SQLite", "plan": {}, "ids": []}
     context = context_for(question, history)
     retrieved = {"titles": context["retrieved_movies"], "categories": context["retrieved_categories"]}
     titles = retrieved["titles"]
-    if len(titles) > 1 and len({normalize(t["title"]) for t in titles}) == 1:
-        years = set(re.findall(r"\b(?:19|20)\d{2}\b", question))
-        matching = [t for t in titles if str(t["release_year"]) in years]
-        if len(matching) == 1:
-            retrieved["titles"] = matching
-        else:
-            options = ", ".join(str(t["release_year"]) for t in titles)
-            return {"answer": f"That title has multiple entries. Which release year do you mean? ({options})",
-                    "sql": "", "source": "SQLite", "plan": {}, "ids": []}
+    years = set(re.findall(r"\b(?:19|20)\d{2}\b", question))
+    resolved = []
+    for name in dict.fromkeys(normalize(t["title"]) for t in titles):
+        matches = [t for t in titles if normalize(t["title"]) == name]
+        if len(matches) > 1:
+            by_year = [t for t in matches if str(t["release_year"]) in years]
+            if len(by_year) == 1:
+                matches = by_year
+            else:
+                options = ", ".join(str(t["release_year"]) for t in matches)
+                return {"answer": f"That title has multiple entries. Which release year do you mean? ({options})",
+                        "sql": "", "source": "SQLite", "plan": {}, "ids": []}
+        resolved.extend(matches)
+    retrieved["titles"] = resolved
     quoted = re.search(r'["“]([^"”]{2,150})["”]', question)
     title_cue = quoted and (not question[:quoted.start()].strip() or re.search(
         r"\b(?:of|for|called|named|movie|film|title)\s*$", question[:quoted.start()], re.I))
@@ -354,11 +369,13 @@ def answer(question, history=None):
             if choices:
                 message += " Did you mean " + ", ".join(choices) + "?"
             return {"answer": message, "sql": "", "source": "SQLite", "plan": {}, "ids": []}
-    movie_id = referenced_movie(question, history)
+    movie_id = referenced_movie(question, history) if not retrieved["titles"] else None
     if not movie_id and history and len(history[-1].get("ids", [])) > 1 and re.search(r"\b(it|its|that movie|that film)\b", question, re.I):
         return {"answer": "Which title do you mean? Please give its name or position in the list.",
                 "sql": "", "source": "SQLite", "plan": {}, "ids": history[-1]["ids"]}
-    plan = plural_plan(question, history) or explicit_plan(question, retrieved, movie_id)
+    plan = (plural_plan(question, history) or explicit_plan(question, retrieved, movie_id)
+            or semantic.rank_plan(question, retrieved, context["intent_hint"])
+            or semantic.group_plan(question, retrieved, context["intent_hint"]))
     if not plan and movie_id and history and re.search(r"\b(first|second|third|fourth|fifth)\s+(?:one|movie|film|title)\b", question, re.I):
         plan = explicit_plan(history[-1]["question"], retrieved, movie_id)
     if not plan and history and len(retrieved["titles"]) == 1:
@@ -368,7 +385,8 @@ def answer(question, history=None):
     plan = plan or elliptical_plan(question, history, retrieved)
     source = "SQLite"
     if plan is None:
-        plan = (semantic.simple_plan(question, retrieved, context["intent_hint"])
+        plan = (semantic.aggregate_plan(question, retrieved, context["intent_hint"])
+                or semantic.simple_plan(question, retrieved, context["intent_hint"])
                 or semantic.group_plan(question, retrieved, context["intent_hint"]))
         if plan:
             source = "Local intent model"

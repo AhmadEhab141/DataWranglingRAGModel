@@ -35,6 +35,19 @@ class Catalog:
                    "usa": ("country", "United States of America"), "us": ("country", "United States of America"),
                    "uk": ("country", "United Kingdom"), "british": ("country", "United Kingdom"),
                    "japanese": ("country", "Japan"), "american": ("country", "United States of America")}
+        demonyms = {"french": "France", "german": "Germany", "italian": "Italy", "indian": "India",
+                    "canadian": "Canada", "australian": "Australia", "spanish": "Spain",
+                    "brazilian": "Brazil", "mexican": "Mexico", "chinese": "China",
+                    "swedish": "Sweden", "danish": "Denmark", "norwegian": "Norway",
+                    "dutch": "Netherlands", "russian": "Russia", "turkish": "Turkey",
+                    "egyptian": "Egypt", "south korean": "South Korea", "irish": "Ireland",
+                    "argentinian": "Argentina", "polish": "Poland", "thai": "Thailand"}
+        aliases.update({name: ("country", country) for name, country in demonyms.items()})
+        for genre in self.genres:
+            if genre == "Unknown":
+                continue
+            plural = genre[:-1] + "ies" if genre.endswith("y") else genre + "s"
+            aliases[plural.casefold()] = ("genre", genre)
         for alias, (kind, value) in aliases.items():
             if value in (self.genres if kind == "genre" else self.countries):
                 self.categories[alias] = (kind, value)
@@ -42,20 +55,44 @@ class Catalog:
     def retrieve(self, question):
         q = normalize(question)
         words = q.split()
+        category_spans = []
+        for name in self.categories:
+            parts = name.split()
+            for start in range(len(words) - len(parts) + 1):
+                if words[start:start + len(parts)] == parts:
+                    category_spans.append((start, start + len(parts)))
         found, occupied = [], set()
         for size in self.title_lengths:
             for start in range(len(words) - size + 1):
                 if any(i in occupied for i in range(start, start + size)):
                     continue
                 key = " ".join(words[start:start + size])
+                if any(a <= start and start + size <= b for a, b in category_spans):
+                    explicit_title = re.search(r"\b(?:movie|film|title|called|named)\s+" + re.escape(key) + r"\b", q)
+                    quoted_title = re.search(r'["“\']' + re.escape(key) + r'["”\']', question, re.I)
+                    if not explicit_title and not quoted_title:
+                        continue
+                if key.isdigit() and key != q and not re.search(
+                    r'["“\']' + re.escape(key) + r'["”\']|\b(?:called|named|title)\s+' + re.escape(key) + r"\b",
+                    question, re.I
+                ):
+                    continue
                 if key in self.categories and not re.search(
                     r"\b(?:movie|film|title|called|named)\s+" + re.escape(key) + r"\b", q
                 ) and not re.search(r'["“\']' + re.escape(key) + r'["”\']', question, re.I):
                     continue
                 # Single-word titles are often ordinary words. Require a clear title cue.
-                proper_name = bool(re.search(r"\b(?:of|for|about|called|named)\s+" + re.escape(key) + r"\b", question, re.I)
-                                   and re.search(r"\b" + re.escape(key.capitalize()) + r"\b", question)
-                                   and key not in {"it", "us", "her", "up", "no", "the", "a", "an", "you"})
+                proper_name = bool(re.search(r"\b" + re.escape(key.capitalize()) + r"\b", question)
+                                   and key not in {"it", "us", "her", "up", "no", "the", "a", "an", "you",
+                                                   "what", "which", "how", "show", "count", "list", "give",
+                                                   "compare", "calculate", "tell", "find", "most", "top",
+                                                   "in", "of", "for", "and", "is", "are", "was", "were",
+                                                   "from", "with", "by", "when", "who", "where", "why",
+                                                   "there", "its", "number", "total", "average", "rating",
+                                                   "score", "votes", "genre", "country", "movies", "titles",
+                                                   "films", "highest", "lowest", "popular", "released", "year"})
+                if key in {"it", "us", "her", "up", "no"}:
+                    proper_name = bool(re.search(r"\b(?:of|called|named|titled)\s+" + re.escape(key.capitalize()) + r"\b", question))
                 if size == 1 and key != q and not proper_name and not re.search(
                     r"(?:movie|film|title|called|named)\s+" + re.escape(key) + r"\b", q
                 ) and not re.search(r'["“\']' + re.escape(key) + r'["”\']', question, re.I):

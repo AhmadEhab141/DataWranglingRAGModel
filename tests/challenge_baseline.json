@@ -1,0 +1,378 @@
+{
+  "passed": 56,
+  "total": 62,
+  "results": [
+    {
+      "question": "How many titles are in the database?",
+      "passed": true,
+      "seconds": 0.0,
+      "detail": ""
+    },
+    {
+      "question": "What is the total number of movies?",
+      "passed": true,
+      "seconds": 0.0,
+      "detail": ""
+    },
+    {
+      "question": "How many movies came out in 2022?",
+      "passed": true,
+      "seconds": 0.0,
+      "detail": ""
+    },
+    {
+      "question": "How many titles were released after 2021?",
+      "passed": true,
+      "seconds": 0.03,
+      "detail": ""
+    },
+    {
+      "question": "Count the Drama movies",
+      "passed": true,
+      "seconds": 0.03,
+      "detail": ""
+    },
+    {
+      "question": "How many comedy movies are there?",
+      "passed": true,
+      "seconds": 0.03,
+      "detail": ""
+    },
+    {
+      "question": "What is the average score of all movies?",
+      "passed": true,
+      "seconds": 0.02,
+      "detail": ""
+    },
+    {
+      "question": "What is the mean rating of Japanese movies?",
+      "passed": true,
+      "seconds": 0.03,
+      "detail": ""
+    },
+    {
+      "question": "What is the average score of movies from France?",
+      "passed": true,
+      "seconds": 0.05,
+      "detail": ""
+    },
+    {
+      "question": "What is the average score of movies released in 2023?",
+      "passed": true,
+      "seconds": 0.02,
+      "detail": ""
+    },
+    {
+      "question": "How many movies have popularity above 100?",
+      "passed": true,
+      "seconds": 0.02,
+      "detail": ""
+    },
+    {
+      "question": "How many titles have at least 10000 votes?",
+      "passed": true,
+      "seconds": 0.02,
+      "detail": ""
+    },
+    {
+      "question": "What is the score of Interstellar?",
+      "passed": true,
+      "seconds": 0.0,
+      "detail": ""
+    },
+    {
+      "question": "What is the rating of Inception?",
+      "passed": true,
+      "seconds": 0.02,
+      "detail": ""
+    },
+    {
+      "question": "Show the 3 titles with the most votes",
+      "passed": true,
+      "seconds": 0.02,
+      "detail": ""
+    },
+    {
+      "question": "Show titles by release year",
+      "passed": true,
+      "seconds": 0.03,
+      "detail": ""
+    },
+    {
+      "question": "What are the most common genres?",
+      "passed": true,
+      "seconds": 0.12,
+      "detail": ""
+    },
+    {
+      "question": "Which genre has the highest average score?",
+      "passed": true,
+      "seconds": 0.09,
+      "detail": ""
+    },
+    {
+      "question": "Which 5 movies released after 2020 have the highest scores with at least 1000 votes?",
+      "passed": true,
+      "seconds": 9.08,
+      "detail": ""
+    },
+    {
+      "question": "What is the average score of Japanese movies?",
+      "passed": true,
+      "seconds": 0.05,
+      "detail": ""
+    },
+    {
+      "question": "What about France?",
+      "passed": true,
+      "seconds": 0.05,
+      "detail": ""
+    },
+    {
+      "question": "And the United Kingdom?",
+      "passed": true,
+      "seconds": 0.05,
+      "detail": ""
+    },
+    {
+      "question": "How many titles were released in 2020?",
+      "passed": true,
+      "seconds": 0.03,
+      "detail": ""
+    },
+    {
+      "question": "What about 2021?",
+      "passed": true,
+      "seconds": 0.0,
+      "detail": ""
+    },
+    {
+      "question": "And 2022?",
+      "passed": true,
+      "seconds": 0.02,
+      "detail": ""
+    },
+    {
+      "question": "What is the score of Interstellar?",
+      "passed": true,
+      "seconds": 0.02,
+      "detail": ""
+    },
+    {
+      "question": "How many votes does it have?",
+      "passed": true,
+      "seconds": 0.02,
+      "detail": ""
+    },
+    {
+      "question": "What is the rating of Inception?",
+      "passed": true,
+      "seconds": 0.02,
+      "detail": ""
+    },
+    {
+      "question": "What year was it released?",
+      "passed": true,
+      "seconds": 0.02,
+      "detail": ""
+    },
+    {
+      "question": "Show the 3 titles with the most votes",
+      "passed": true,
+      "seconds": 0.03,
+      "detail": ""
+    },
+    {
+      "question": "What's the second one's rating?",
+      "passed": true,
+      "seconds": 0.03,
+      "detail": ""
+    },
+    {
+      "question": "Show the 3 titles with the most votes",
+      "passed": true,
+      "seconds": 0.02,
+      "detail": ""
+    },
+    {
+      "question": "How many of them are there?",
+      "passed": true,
+      "seconds": 0.02,
+      "detail": ""
+    },
+    {
+      "question": "Show the 3 titles with the most votes",
+      "passed": true,
+      "seconds": 0.02,
+      "detail": ""
+    },
+    {
+      "question": "What's its rating?",
+      "passed": true,
+      "seconds": 0.02,
+      "detail": ""
+    },
+    {
+      "question": "Second one",
+      "passed": true,
+      "seconds": 0.0,
+      "detail": ""
+    },
+    {
+      "question": "Count the horror titles from Japan",
+      "passed": true,
+      "detail": "",
+      "seconds": 0.05
+    },
+    {
+      "question": "How many Drama movies from France were released after 2018?",
+      "passed": true,
+      "detail": "",
+      "seconds": 0.05
+    },
+    {
+      "question": "How many movies are not in the Horror genre?",
+      "passed": true,
+      "detail": "",
+      "seconds": 6.28
+    },
+    {
+      "question": "Count titles from Canada excluding Comedy",
+      "passed": true,
+      "detail": "",
+      "seconds": 8.17
+    },
+    {
+      "question": "How many movies are both Drama and Romance?",
+      "passed": true,
+      "detail": "",
+      "seconds": 6.91
+    },
+    {
+      "question": "How many titles were released between 2015 and 2018?",
+      "passed": true,
+      "detail": "",
+      "seconds": 8.22
+    },
+    {
+      "question": "How many movies have no votes?",
+      "passed": true,
+      "detail": "",
+      "seconds": 5.78
+    },
+    {
+      "question": "Count movies with at least 5000 votes",
+      "passed": true,
+      "detail": "",
+      "seconds": 6.81
+    },
+    {
+      "question": "How many films have a score above 8 and at least 1000 votes?",
+      "passed": true,
+      "detail": "",
+      "seconds": 8.91
+    },
+    {
+      "question": "How many Science Fiction titles came out in 2019?",
+      "passed": true,
+      "detail": "",
+      "seconds": 8.22
+    },
+    {
+      "question": "What is the average score for Drama movies from Japan?",
+      "passed": true,
+      "detail": "",
+      "seconds": 0.08
+    },
+    {
+      "question": "What is the mean rating of horror movies released before 2017?",
+      "passed": true,
+      "detail": "",
+      "seconds": 0.06
+    },
+    {
+      "question": "What is the average score for movies from India with at least 100 votes?",
+      "passed": true,
+      "detail": "",
+      "seconds": 0.06
+    },
+    {
+      "question": "What is the average vote count for Comedy movies?",
+      "passed": true,
+      "detail": "",
+      "seconds": 0.08
+    },
+    {
+      "question": "What is the average popularity of movies from Italy?",
+      "passed": true,
+      "detail": "",
+      "seconds": 0.06
+    },
+    {
+      "question": "Compare average scores of Action and Drama",
+      "passed": true,
+      "detail": "",
+      "seconds": 8.88
+    },
+    {
+      "question": "Compare average scores of Japan and France",
+      "passed": true,
+      "detail": "",
+      "seconds": 8.67
+    },
+    {
+      "question": "Show average score by release year",
+      "passed": true,
+      "detail": "",
+      "seconds": 0.03
+    },
+    {
+      "question": "Which 3 genres have the most titles?",
+      "passed": true,
+      "detail": "",
+      "seconds": 5.11
+    },
+    {
+      "question": "Which country has the most movies?",
+      "passed": false,
+      "detail": "{'fields': ['country', 'average_score'], 'filters': [], 'order_by': 'average_score', 'direction': 'desc', 'limit': 100, 'clarification': ''} Found 100 rows. The results are shown below.",
+      "seconds": 5.33
+    },
+    {
+      "question": "Show the 5 highest rated movies with at least 1000 votes",
+      "passed": false,
+      "detail": "{'fields': ['title', 'score'], 'filters': [{'field': 'votes', 'op': 'gte', 'value': '1000'}], 'order_by': 'score', 'direction': 'desc', 'limit': 5, 'clarification': ''} Found 5 rows. The results are shown below.",
+      "seconds": 7.94
+    },
+    {
+      "question": "Which 3 movies from Japan have the highest scores with at least 100 votes?",
+      "passed": false,
+      "detail": "{'fields': ['title', 'score'], 'filters': [{'field': 'votes', 'op': 'gte', 'value': '100'}, {'field': 'country', 'op': 'eq', 'value': 'Japan'}], 'order_by': 'score', 'direction': 'desc', 'limit': 3, 'clarification': ''} Found 3 rows. The results are shown below.",
+      "seconds": 9.83
+    },
+    {
+      "question": "List the 4 most popular Drama movies",
+      "passed": false,
+      "detail": "{'fields': ['title', 'score', 'average_score'], 'filters': [{'field': 'genre', 'op': 'eq', 'value': 'Drama'}], 'order_by': 'average_score', 'direction': 'desc', 'limit': 4, 'clarification': ''} Found 4 rows. The results are shown below.",
+      "seconds": 8.06
+    },
+    {
+      "question": "What is the vote count of Interstellar?",
+      "passed": true,
+      "detail": "",
+      "seconds": 0.02
+    },
+    {
+      "question": "What genres does Inception have?",
+      "passed": false,
+      "detail": "{'fields': ['genre'], 'filters': [{'field': 'show_id', 'op': 'eq', 'value': '27205'}], 'order_by': '', 'direction': 'desc', 'limit': 100, 'clarification': ''} Found 3 rows. The results are shown below.",
+      "seconds": 6.05
+    },
+    {
+      "question": "What country is Interstellar from?",
+      "passed": false,
+      "detail": "{'fields': ['country'], 'filters': [{'field': 'show_id', 'op': 'eq', 'value': '157336'}], 'order_by': 'country', 'direction': 'asc', 'limit': 100, 'clarification': ''} Found 2 rows. The results are shown below.",
+      "seconds": 6.78
+    }
+  ]
+}

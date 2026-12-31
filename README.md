@@ -86,3 +86,13 @@ Run `python train_intent.py` to retrain the lightweight classifier. Run
 running to check answers and conversations against independent SQL queries.
 The benchmark covers a limited set of questions and does not guarantee accuracy
 on unseen questions.
+
+For the expanded checks, run
+`python tests/benchmark.py --challenge --holdout --output tests/holdout_results.json`.
+The offline `python tests/generated_check.py` checks 300 generated filter
+combinations with Ollama disabled. It reports correct, wrong and deferred
+questions separately. These combinations share a small set of language
+patterns, so they do not measure accuracy on arbitrary questions.
+
+Median calculations use a read-only SQLite aggregate registered by the app.
+The same SQL requires a median function if run in another SQLite tool.

@@ -1,6 +1,8 @@
 """Regression checks for the trained classifier and multi-turn planning."""
 
 from pathlib import Path
+from contextlib import closing
+from statistics import median
 import sys
 import unittest
 
@@ -40,6 +42,48 @@ class SemanticTests(unittest.TestCase):
         result = assistant.answer('What is the score of "zzzznotamovie"?')
         self.assertFalse(result["sql"])
         self.assertIn("couldn't find", result["answer"])
+
+    def test_median_and_total_votes(self):
+        with closing(database.connect()) as conn:
+            scores = [r[0] for r in conn.execute("SELECT vote_average FROM movies WHERE vote_count>0")]
+            total = conn.execute("SELECT SUM(vote_count) FROM movies").fetchone()[0]
+        self.assertEqual(assistant.answer("What is the median score of all movies?")["rows"],
+                         [[round(median(scores), 2)]])
+        self.assertEqual(assistant.answer("How many votes do all movies have?")["rows"], [[total]])
+
+    def test_category_alternatives(self):
+        result = assistant.answer("How many movies are in Drama or Comedy?")
+        expected = database.query("SELECT COUNT(*) FROM movies m WHERE EXISTS "
+                                  "(SELECT 1 FROM movie_genres l JOIN genres g ON g.genre_id=l.genre_id "
+                                  "WHERE l.show_id=m.show_id AND g.genre IN ('Drama','Comedy'))")["rows"]
+        self.assertEqual(result["rows"], expected)
+
+    def test_title_comparison(self):
+        result = assistant.answer("What are the scores of Inception and Interstellar?")
+        expected = database.query("SELECT title,vote_average FROM movies WHERE title IN (?,?)",
+                                  ("Inception", "Interstellar"))["rows"]
+        self.assertEqual(sorted(result["rows"]), sorted(expected))
+
+    def test_latest_and_highest_singular(self):
+        latest = assistant.answer("Show the 3 newest movies")
+        expected = database.query("SELECT title,release_year FROM movies ORDER BY release_year DESC,show_id LIMIT 3")["rows"]
+        self.assertEqual(latest["rows"], expected)
+        top = assistant.answer("Show the highest rated movie")
+        expected = database.query("SELECT title,vote_average FROM movies WHERE vote_count>0 "
+                                  "ORDER BY vote_average DESC,vote_count DESC,show_id LIMIT 1")["rows"]
+        self.assertEqual(top["rows"], expected)
+        result = assistant.answer("Which movie has the highest score among Japanese movies with at least 100 votes?")
+        expected = database.query("SELECT m.title,m.vote_average,m.vote_count FROM movies m "
+                                  "JOIN movie_countries l ON l.show_id=m.show_id "
+                                  "JOIN countries c ON c.country_id=l.country_id "
+                                  "WHERE c.country_name='Japan' AND m.vote_count>=100 "
+                                  "ORDER BY m.vote_average DESC,m.vote_count DESC,m.show_id LIMIT 1")["rows"]
+        self.assertEqual(result["rows"], expected)
+
+    def test_unavailable_statistics_are_not_guessed(self):
+        for question in ("What is the 95th percentile of scores?", "What caused the score decline?",
+                         "What is the budget of Inception?"):
+            self.assertFalse(assistant.answer(question)["sql"])
 
     def test_excluded_category_uses_not_exists(self):
         question = "How many movies are not in Horror?"

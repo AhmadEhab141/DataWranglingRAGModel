@@ -77,6 +77,8 @@ def comparable(rows, mode):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--challenge", action="store_true", help="Run the additional independent challenge set")
+    parser.add_argument("--holdout", action="store_true", help="Run additional paraphrase and edge cases")
     args = parser.parse_args()
     results = []
     for question, sql, params, mode in CASES:
@@ -115,6 +117,12 @@ def main():
             results.append({"question": question, "passed": passed,
                             "seconds": round(time.monotonic() - start, 2), "detail": detail})
             print(("PASS " if passed else "FAIL ") + question + (" " + detail if detail else ""), flush=True)
+    if args.challenge:
+        import challenge
+        results.extend(challenge.run())
+    if args.holdout:
+        import challenge, holdout
+        results.extend(challenge.run(holdout.CASES))
     report = {"passed": sum(r["passed"] for r in results), "total": len(results), "results": results}
     print(f"Score: {report['passed']}/{report['total']}", flush=True)
     if args.output:
