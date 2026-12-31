@@ -1,0 +1,222 @@
+{
+  "passed": 36,
+  "total": 36,
+  "results": [
+    {
+      "question": "How many titles are in the database?",
+      "passed": true,
+      "seconds": 0.02,
+      "detail": ""
+    },
+    {
+      "question": "What is the total number of movies?",
+      "passed": true,
+      "seconds": 0.0,
+      "detail": ""
+    },
+    {
+      "question": "How many movies came out in 2022?",
+      "passed": true,
+      "seconds": 0.0,
+      "detail": ""
+    },
+    {
+      "question": "How many titles were released after 2021?",
+      "passed": true,
+      "seconds": 0.02,
+      "detail": ""
+    },
+    {
+      "question": "Count the Drama movies",
+      "passed": true,
+      "seconds": 0.02,
+      "detail": ""
+    },
+    {
+      "question": "How many comedy movies are there?",
+      "passed": true,
+      "seconds": 0.02,
+      "detail": ""
+    },
+    {
+      "question": "What is the average score of all movies?",
+      "passed": true,
+      "seconds": 0.02,
+      "detail": ""
+    },
+    {
+      "question": "What is the mean rating of Japanese movies?",
+      "passed": true,
+      "seconds": 0.02,
+      "detail": ""
+    },
+    {
+      "question": "What is the average score of movies from France?",
+      "passed": true,
+      "seconds": 0.06,
+      "detail": ""
+    },
+    {
+      "question": "What is the average score of movies released in 2023?",
+      "passed": true,
+      "seconds": 0.02,
+      "detail": ""
+    },
+    {
+      "question": "How many movies have popularity above 100?",
+      "passed": true,
+      "seconds": 0.02,
+      "detail": ""
+    },
+    {
+      "question": "How many titles have at least 10000 votes?",
+      "passed": true,
+      "seconds": 0.02,
+      "detail": ""
+    },
+    {
+      "question": "What is the score of Interstellar?",
+      "passed": true,
+      "seconds": 0.02,
+      "detail": ""
+    },
+    {
+      "question": "What is the rating of Inception?",
+      "passed": true,
+      "seconds": 0.02,
+      "detail": ""
+    },
+    {
+      "question": "Show the 3 titles with the most votes",
+      "passed": true,
+      "seconds": 0.02,
+      "detail": ""
+    },
+    {
+      "question": "Show titles by release year",
+      "passed": true,
+      "seconds": 0.03,
+      "detail": ""
+    },
+    {
+      "question": "What are the most common genres?",
+      "passed": true,
+      "seconds": 0.12,
+      "detail": ""
+    },
+    {
+      "question": "Which genre has the highest average score?",
+      "passed": true,
+      "seconds": 0.09,
+      "detail": ""
+    },
+    {
+      "question": "Which 5 movies released after 2020 have the highest scores with at least 1000 votes?",
+      "passed": true,
+      "seconds": 9.42,
+      "detail": ""
+    },
+    {
+      "question": "What is the average score of Japanese movies?",
+      "passed": true,
+      "seconds": 0.06,
+      "detail": ""
+    },
+    {
+      "question": "What about France?",
+      "passed": true,
+      "seconds": 0.03,
+      "detail": ""
+    },
+    {
+      "question": "And the United Kingdom?",
+      "passed": true,
+      "seconds": 0.06,
+      "detail": ""
+    },
+    {
+      "question": "How many titles were released in 2020?",
+      "passed": true,
+      "seconds": 0.02,
+      "detail": ""
+    },
+    {
+      "question": "What about 2021?",
+      "passed": true,
+      "seconds": 0.02,
+      "detail": ""
+    },
+    {
+      "question": "And 2022?",
+      "passed": true,
+      "seconds": 0.03,
+      "detail": ""
+    },
+    {
+      "question": "What is the score of Interstellar?",
+      "passed": true,
+      "seconds": 0.02,
+      "detail": ""
+    },
+    {
+      "question": "How many votes does it have?",
+      "passed": true,
+      "seconds": 0.02,
+      "detail": ""
+    },
+    {
+      "question": "What is the rating of Inception?",
+      "passed": true,
+      "seconds": 0.02,
+      "detail": ""
+    },
+    {
+      "question": "What year was it released?",
+      "passed": true,
+      "seconds": 0.02,
+      "detail": ""
+    },
+    {
+      "question": "Show the 3 titles with the most votes",
+      "passed": true,
+      "seconds": 0.02,
+      "detail": ""
+    },
+    {
+      "question": "What's the second one's rating?",
+      "passed": true,
+      "seconds": 0.02,
+      "detail": ""
+    },
+    {
+      "question": "Show the 3 titles with the most votes",
+      "passed": true,
+      "seconds": 0.02,
+      "detail": ""
+    },
+    {
+      "question": "How many of them are there?",
+      "passed": true,
+      "seconds": 0.02,
+      "detail": ""
+    },
+    {
+      "question": "Show the 3 titles with the most votes",
+      "passed": true,
+      "seconds": 0.02,
+      "detail": ""
+    },
+    {
+      "question": "What's its rating?",
+      "passed": true,
+      "seconds": 0.0,
+      "detail": ""
+    },
+    {
+      "question": "Second one",
+      "passed": true,
+      "seconds": 0.02,
+      "detail": ""
+    }
+  ]
+}

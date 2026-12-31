@@ -2,7 +2,7 @@
 
 FIELDS = {
     "title": "m.title", "release_year": "m.release_year",
-    "score": "m.vote_average", "votes": "m.vote_count",
+    "score": "CASE WHEN m.vote_count > 0 THEN m.vote_average END", "votes": "m.vote_count",
     "popularity": "m.popularity", "score_group": "m.score_group",
     "genre": "g.genre", "country": "c.country_name",
 }
@@ -42,7 +42,7 @@ def compile_plan(plan):
         selections.append("m.show_id AS _show_id")
     clauses, params = [], []
     filters = plan.get("filters", [])
-    if len(filters) > 12:
+    if len(filters) > 112:
         raise ValueError("Too many filters.")
     grouped_filters = {}
     for item in filters:
@@ -59,7 +59,7 @@ def compile_plan(plan):
         elif not isinstance(value, str) or not value or len(value) > 300:
             raise ValueError("Invalid text filter.")
         operator = OPS[op]
-        if field in JOIN and field in dimensions and op == "eq":
+        if (field in JOIN and field in dimensions or field == "show_id") and op == "eq":
             grouped_filters.setdefault(field, []).append(value)
             continue
         if field in EXISTS and field not in dimensions:
@@ -72,7 +72,8 @@ def compile_plan(plan):
             clauses.append(f"{column} {operator} ?")
         params.append(value)
     for field, values in grouped_filters.items():
-        clauses.append(f"{FIELDS[field]} IN ({', '.join('?' for _ in values)})")
+        column = "m.show_id" if field == "show_id" else FIELDS[field]
+        clauses.append(f"{column} IN ({', '.join('?' for _ in values)})")
         params.extend(values)
     order = plan.get("order_by", "")
     direction = plan.get("direction", "desc")
@@ -97,7 +98,12 @@ def compile_plan(plan):
         elif "title" in dimensions and not grouped:
             sql += ", m.show_id"
     elif "title" in dimensions:
-        sql += " ORDER BY m.title, m.show_id"
+        ids = grouped_filters.get("show_id", [])
+        if len(ids) > 1 and not grouped:
+            sql += " ORDER BY CASE m.show_id " + " ".join(f"WHEN ? THEN {i}" for i in range(len(ids))) + " END"
+            params.extend(ids)
+        else:
+            sql += " ORDER BY m.title, m.show_id"
     elif grouped and dimensions:
         sql += " ORDER BY " + ", ".join(dimensions)
     limit = plan.get("limit", 20)

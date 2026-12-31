@@ -7,6 +7,8 @@ plain English and get answers from the Netflix SQLite database.
 
 - **Python** serves a simple browser chat interface.
 - **Ollama** runs `qwen2.5:3b` locally and plans questions using the database schema.
+- **A trained intent classifier** recognizes common question types and handles
+  clear counts and averages locally.
 - **SQLite** stores the five project tables. Queries are read-only.
 - Clear title lookups, references and some rankings use a faster local query planner.
 
@@ -14,9 +16,10 @@ The assistant retrieves matching movie titles and category names from SQLite.
 It includes up to four recent turns and their movie identities when planning
 follow-up questions. A checked planner turns the selected fields and filters
 into parameterized SQL. Results are calculated from the database, and the SQL
-and parameters can be inspected in the chat. The model is not retrained on the
-database. It uses retrieved context at question time. This keeps the data local
-and avoids maintaining a separate vector database.
+and parameters can be inspected in the chat. The separate intent classifier
+is trained on generated questions using database titles, genres and countries.
+It predicts intent, never answer values. Ollama's model weights remain unchanged
+and it uses retrieved context at question time. All processing stays local.
 
 ## Start
 
@@ -55,6 +58,9 @@ minimum vote count when comparing well-voted titles.
 - `assistant.py` builds context, calls Ollama and handles follow-ups.
 - `retrieval.py` matches titles and categories against the local database.
 - `planning.py` compiles approved fields and filters into SQL.
+- `intent_model.py` loads the trained classifier and extracts text features.
+- `semantic.py` checks whether a clear aggregate request can use the classifier.
+- `train_intent.py` reproduces training and writes `data/intent_model.json`.
 - `database.py` opens the database read-only and limits queries.
 - `static/` contains the chat interface.
 - `data/` contains the saved SQLite database and original SQL schema.
@@ -74,3 +80,9 @@ python -m unittest discover -s tests -v
 
 With Ollama running, use `python tests/live_check.py` to check the installed
 model against several database queries and follow-ups.
+
+Run `python train_intent.py` to retrain the lightweight classifier. Run
+`python tests/benchmark.py --output tests/current_results.json` with Ollama
+running to check answers and conversations against independent SQL queries.
+The benchmark covers a limited set of questions and does not guarantee accuracy
+on unseen questions.

@@ -34,7 +34,7 @@ def clean_history(value):
             "question": str(turn.get("question", ""))[:1000],
             "answer": str(turn.get("answer", ""))[:500],
             "plan": plan,
-            "ids": [sid for sid in ids[:20] if isinstance(sid, str) and sid in assistant.CATALOG.ids],
+            "ids": [sid for sid in ids[:100] if isinstance(sid, str) and sid in assistant.CATALOG.ids],
         })
     return history
 

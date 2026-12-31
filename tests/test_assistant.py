@@ -100,7 +100,8 @@ class AssistantTests(unittest.TestCase):
         self.assertIn("Which title", result["answer"])
 
     @patch("assistant.plan_question")
-    def test_model_plan_is_grounded(self, model):
+    @patch("semantic.simple_plan", return_value=None)
+    def test_model_plan_is_grounded(self, simple, model):
         model.return_value = {"fields": ["title", "score", "genre", "country", "average_score"],
                               "filters": [], "order_by": "average_score", "direction": "desc",
                               "limit": 100, "clarification": ""}
@@ -113,11 +114,12 @@ class AssistantTests(unittest.TestCase):
         self.assertEqual(result["rows"], expected)
 
     @patch("assistant.plan_question")
-    def test_model_retry_rejects_unknown_fields(self, model):
+    @patch("semantic.simple_plan", return_value=None)
+    def test_model_retry_rejects_unknown_fields(self, simple, model):
         model.side_effect = [
             {"fields": ["invented"], "filters": [], "order_by": "", "direction": "desc", "limit": 1},
             {"fields": ["total_titles"], "filters": [], "order_by": "", "direction": "desc", "limit": 1}]
-        result = assistant.answer("Count titles")
+        result = assistant.answer("List unusual results")
         self.assertEqual(model.call_count, 2)
         self.assertEqual(result["rows"], rows("SELECT COUNT(*) FROM movies"))
 

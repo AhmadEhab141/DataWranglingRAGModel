@@ -48,6 +48,10 @@ class Catalog:
                 if any(i in occupied for i in range(start, start + size)):
                     continue
                 key = " ".join(words[start:start + size])
+                if key in self.categories and not re.search(
+                    r"\b(?:movie|film|title|called|named)\s+" + re.escape(key) + r"\b", q
+                ) and not re.search(r'["“\']' + re.escape(key) + r'["”\']', question, re.I):
+                    continue
                 # Single-word titles are often ordinary words. Require a clear title cue.
                 proper_name = bool(re.search(r"\b(?:of|for|about|called|named)\s+" + re.escape(key) + r"\b", question, re.I)
                                    and re.search(r"\b" + re.escape(key.capitalize()) + r"\b", question)
@@ -69,10 +73,10 @@ class Catalog:
             if " " + key + " " in padded:
                 if key == "us" and not re.search(r"\bUS\b", question):
                     continue
-                if (kind, value) not in categories:
-                    categories.append((kind, value))
+                if not any(k == kind and v == value for k, v, _ in categories):
+                    categories.append((kind, value, key))
                 padded = padded.replace(" " + key + " ", " ")
-        return {"titles": found, "categories": [{"field": k, "value": v} for k, v in categories]}
+        return {"titles": found, "categories": [{"field": k, "value": v, "mention": m} for k, v, m in categories]}
 
 
 CATALOG = Catalog()
